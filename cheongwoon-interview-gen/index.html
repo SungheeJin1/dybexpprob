@@ -1,3 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>현대청운고 창의 면접 예상문제 생성기</title>
+<style>
+:root { --ink:#1d2430; --muted:#5d6675; --line:#d9dee7; --bg:#f4f6fa; --accent:#1f5fbf; --concept:#eef6ff; --answer:#fff8d6; --check:#e9f8ee; }
+* { box-sizing: border-box; }
+body { margin:0; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
+header.top { background:#1d4a3a; color:#fff; padding:20px 24px; }
+header.top h1 { margin:0 0 4px; font-size:1.4rem; }
+header.top .sub { margin:0; opacity:.85; font-size:.92rem; }
+main { max-width:980px; margin:0 auto; padding:16px; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+.panel h2 { font-size:1.05rem; margin:0 0 10px; }
+.row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:6px 0; }
+label.block-label { display:block; font-weight:600; margin:10px 0 4px; }
+textarea, input[type="password"], select { width:100%; font:inherit; padding:8px; border:1px solid var(--line); border-radius:6px; }
+input[type="password"] { width:auto; flex:1 1 280px; }
+select { width:auto; }
+button { font:inherit; padding:8px 14px; border:1px solid var(--accent); background:#fff; color:var(--accent); border-radius:6px; cursor:pointer; }
+button:disabled { opacity:.45; cursor:default; }
+button.primary { background:var(--accent); color:#fff; }
+.note { color:var(--muted); font-size:.88rem; margin:4px 0; }
+.status { font-weight:600; min-height:1.4em; }
+.errors { border:1px solid #e0a0a0; background:#fff1f1; padding:10px 14px; border-radius:8px; }
+.errors .error-title { font-weight:700; margin:0 0 4px; color:#9b1c1c; }
+.errors ul.warn { color:#7a5d00; }
+.card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+.card-head { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.card-title { margin:0; font-size:1.1rem; flex:1 1 auto; }
+.badge { background:#1d4a3a; color:#fff; padding:2px 8px; border-radius:999px; font-size:.82rem; }
+.tag { padding:2px 8px; border-radius:999px; font-size:.82rem; border:1px solid var(--line); }
+.block { margin-top:10px; }
+.block h4 { margin:8px 0 4px; font-size:.98rem; }
+.prompt-block { background:#f8f9fb; border-radius:8px; padding:8px 12px; }
+.prompt-block .label { font-weight:700; color:var(--accent); }
+.question { font-weight:600; margin:4px 0; }
+.concept-card { background:var(--concept); border:1px solid #bcd6f5; border-radius:8px; padding:10px 12px; margin-top:10px; }
+.concept-card h4 { margin:0 0 4px; }
+.concept-title { font-weight:700; margin:2px 0; }
+.formula-chain { margin:6px 0; font-family:Consolas,"Malgun Gothic",monospace; }
+.chain-line { padding:2px 0; border-left:3px solid var(--accent); padding-left:8px; margin:3px 0; }
+.field { margin:6px 0; }
+.field .label { display:block; font-weight:600; font-size:.9rem; color:var(--muted); }
+.field .value { margin:2px 0; white-space:pre-wrap; }
+.one-sentence { background:var(--answer); border-radius:6px; padding:6px 10px; font-weight:600; margin:6px 0; }
+.restated { color:var(--muted); margin:2px 0; }
+blockquote.spoken { margin:6px 0; padding:8px 12px; border-left:4px solid var(--accent); background:#fafcff; white-space:pre-wrap; }
+.highlight { border-radius:8px; padding:8px 10px; margin:10px 0 0; background:var(--check); }
+.highlight .label { font-weight:700; display:block; }
+.highlight .value { margin:2px 0; white-space:pre-wrap; }
+.result-actions { justify-content:space-between; }
+.result-actions h2 { margin-right:auto; }
+@media print {
+  body { background:#fff; }
+  .no-print, button { display:none !important; }
+  .panel { border:none; padding:0; margin:0; }
+  .card { page-break-after:always; border:none; }
+}
+</style>
+</head>
+<body>
+<header class="top no-print">
+  <h1>현대청운고 창의 면접 예상문제 생성기</h1>
+  <p class="sub">창의 A~F 원문을 붙여넣거나 파일을 올리면 예상 문제 20개와 해설 카드를 만듭니다. 서버 없이 브라우저에서만 동작합니다.</p>
+</header>
+
+<main>
+  <section class="panel no-print" aria-labelledby="h-input">
+    <h2 id="h-input">1. 입력</h2>
+    <label class="block-label" for="sourceText">원문 붙여넣기</label>
+    <textarea id="sourceText" rows="8" placeholder="창의 면접 원문 텍스트를 붙여넣으세요."></textarea>
+    <div class="row">
+      <label>.txt 업로드 <input type="file" id="txtFile" accept=".txt,text/plain"></label>
+      <label>.pdf 업로드 <input type="file" id="pdfFile" accept="application/pdf"></label>
+    </div>
+    <p class="note" id="sampleInfo"></p>
+    <label class="block-label" for="notes">추가 요청 (선택)</label>
+    <textarea id="notes" rows="2" placeholder="예: 수학 개념 위주로, 난이도 중간"></textarea>
+  </section>
+
+  <section class="panel no-print" aria-labelledby="h-settings">
+    <h2 id="h-settings">2. 설정</h2>
+    <label class="block-label" for="apiKey">Anthropic API 키</label>
+    <div class="row">
+      <input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-...">
+      <button type="button" id="clearKeyBtn">지우기</button>
+    </div>
+    <p class="note">브라우저 세션에만 저장되며 탭을 닫으면 삭제됩니다.</p>
+    <label class="block-label" for="model">모델</label>
+    <select id="model"></select>
+    <p class="note">문항 수는 20개로 고정되어 있습니다.</p>
+  </section>
+
+  <section class="panel no-print" aria-labelledby="h-gen">
+    <h2 id="h-gen">3. 생성</h2>
+    <div class="row">
+      <button type="button" id="generateBtn" class="primary">생성하기</button>
+      <button type="button" id="cancelBtn" hidden>취소</button>
+      <button type="button" id="retryBtn" hidden>다시 생성</button>
+      <button type="button" id="copyPromptBtn">프롬프트 복사</button>
+    </div>
+    <p class="note">API 키가 없어도 "프롬프트 복사"로 프롬프트를 복사해 다른 챗봇에 붙여넣을 수 있습니다.</p>
+    <p id="status" class="status" aria-live="polite"></p>
+    <div id="errorBox" class="errors" hidden></div>
+  </section>
+
+  <section class="panel">
+    <div class="row no-print result-actions">
+      <h2>4. 결과</h2>
+      <button type="button" id="copyMdBtn" disabled>복사 (Markdown)</button>
+      <button type="button" id="printBtn" disabled>인쇄</button>
+      <button type="button" id="downloadBtn" disabled>다운로드 (.html)</button>
+    </div>
+    <div id="results"></div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
 'use strict';
 
 /* 청운고 면접 예상문제 생성기 (창의 A-F). 정적 웹앱, 빌드 없음, 서버 없음.
@@ -668,3 +790,6 @@ if (typeof module !== 'undefined' && module.exports) {
 if (typeof document !== 'undefined' && typeof window !== 'undefined' && document.getElementById('generateBtn')) {
   initApp();
 }
+</script>
+</body>
+</html>

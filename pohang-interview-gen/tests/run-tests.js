@@ -3,9 +3,21 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
-const app = require('../app.js');
-
 const ROOT = path.join(__dirname, '..');
+
+// index.html 하나에 CSS/JS가 인라인되어 있으므로, 인라인 <script> 블록을 추출해 로드합니다.
+function loadInlineScript() {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const m = html.match(/<script>\n([\s\S]*?)<\/script>/);
+  if (!m) throw new Error('inline <script> block not found in index.html');
+  const code = m[1];
+  const mod = { exports: {} };
+  // new Function은 구문 오류가 있으면 여기서 SyntaxError를 던집니다 (구문 검사 겸용).
+  new Function('module', code)(mod);
+  return { app: mod.exports, code };
+}
+const { app, code: appSrc } = loadInlineScript();
+
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(__dirname, p), 'utf8'));
 const deepClone = (o) => JSON.parse(JSON.stringify(o));
 
@@ -70,7 +82,9 @@ function walk(node, fn) {
 const mock = readJson('mock-response.json');
 const cases = readJson('validate-cases.json');
 const sourceText = fs.readFileSync(path.join(__dirname, 'sample-source.txt'), 'utf8');
-const appSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+test('inline script parses and exports the validator', () => {
+  assert.strictEqual(typeof app.validateOutput, 'function');
+});
 
 test('mock-response: validator ok with zero errors', () => {
   const r = app.validateOutput(mock, { section: '자연' });
