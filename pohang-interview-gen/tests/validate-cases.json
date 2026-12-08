@@ -1,0 +1,10 @@
+[
+  {"name": "wrong item count (19 items)", "input": {"$mock": true, "patch": [{"path": "items", "truncate": 19}]}, "expectErrors": ["개수는 20개"]},
+  {"name": "duplicate id", "input": {"$mock": true, "patch": [{"path": "items.1.id", "value": "예상 01"}]}, "expectErrors": ["id가 중복되었습니다 (예상 01)"]},
+  {"name": "criteria count 2 (Pohang)", "input": {"$mock": true, "patch": [{"path": "items.0.answers.0.criteria", "value": ["첫째 기준", "둘째 기준"]}]}, "expectErrors": ["정확히 3개"]},
+  {"name": "table row mismatch", "input": {"$mock": true, "patch": [{"path": "items.3.stimulus_b_table", "value": {"headers": ["a", "b"], "rows": [["1"]]}}]}, "expectErrors": ["열 수가 headers와 맞지 않습니다"]},
+  {"name": "answers count mismatch", "input": {"$mock": true, "patch": [{"path": "items.0.answers", "truncate": 1}]}, "expectErrors": ["answers 개수(1)"]},
+  {"name": "follow_up question without question mark", "input": {"$mock": true, "patch": [{"path": "items.4.answers.0.follow_up.question", "value": "이유를 설명하시오"}]}, "expectErrors": ["물음표로 끝나야"]},
+  {"name": "duplicate topic", "input": {"$mock": true, "patch": [{"path": "items.1.topic", "value": "할인율과 정가"}]}, "expectErrors": ["topic이 중복되었습니다"]},
+  {"name": "tag differs from selected section", "section": "인문", "input": {"$mock": true}, "expectErrors": ["선택한 계열(인문)과 다릅니다"]}
+]

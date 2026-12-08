@@ -1,0 +1,11 @@
+[
+  {"name": "wrong item count (19 items)", "input": {"$mock": true, "patch": [{"path": "items", "truncate": 19}]}, "expectErrors": ["개수는 20개"]},
+  {"name": "invalid code format", "input": {"$mock": true, "patch": [{"path": "items.0.code", "value": "S12"}]}, "expectErrors": ["code 형식이 잘못되었습니다"]},
+  {"name": "duplicate code", "input": {"$mock": true, "patch": [{"path": "items.1.code", "value": "S001"}]}, "expectErrors": ["code가 중복되었습니다 (S001)"]},
+  {"name": "one_sentence_answer count mismatch", "input": {"$mock": true, "patch": [{"path": "items.1.one_sentence_answer", "truncate": 1}]}, "expectErrors": ["one_sentence_answer 개수(1)"]},
+  {"name": "spoken answer too short", "input": {"$mock": true, "patch": [{"path": "items.0.spoken_answer_1min", "value": "짧은 답변입니다."}]}, "expectErrors": ["5~8문장"]},
+  {"name": "one_sentence_answer has two sentences", "input": {"$mock": true, "patch": [{"path": "items.0.one_sentence_answer.0.text", "value": "첫째 문장이다. 둘째 문장이다."}]}, "expectErrors": ["한 문장이어야"]},
+  {"name": "question numbering wrong for two-question item", "input": {"$mock": true, "patch": [{"path": "items.1.questions.0.no", "value": "1)"}]}, "expectErrors": ["문제 번호 형식이 잘못되었습니다"]},
+  {"name": "reading_guide with one paragraph", "input": {"$mock": true, "patch": [{"path": "items.0.reading_guide", "truncate": 1}]}, "expectErrors": ["reading_guide는 2~5개"]},
+  {"name": "invalid prompt label", "input": {"$mock": true, "patch": [{"path": "items.0.prompt.label", "value": "창의 G"}]}, "expectErrors": ["prompt.label은"]}
+]
